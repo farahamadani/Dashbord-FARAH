@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeninCare - Gestion des Bénévoles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --benin-green: #00853F;
+            --benin-yellow: #FCD116;
+            --benin-red: #E8112D;
+            --earth-brown: #8B4513;
+            --sand-beige: #F5F5DC;
+            --deep-forest: #004d26;
+            --warm-orange: #FF6B35;
+            --soft-gray: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--soft-gray);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 133, 63, 0.03) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(252, 209, 22, 0.03) 0%, transparent 20%);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--benin-green) 0%, var(--deep-forest) 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-bottom: 3px solid var(--benin-yellow);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white !important;
+        }
+
+        .navbar-brand i {
+            color: var(--benin-yellow);
+            margin-right: 10px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 70px);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .nav-link {
+            color: #555;
+            font-weight: 500;
+            padding: 15px 20px;
+            border-radius: 0 30px 30px 0;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(90deg, rgba(0, 133, 63, 0.1) 0%, transparent 100%);
+            color: var(--benin-green);
+            border-left: 4px solid var(--benin-green);
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .stat-card.green::before { background: var(--benin-green); }
+        .stat-card.yellow::before { background: var(--benin-yellow); }
+        .stat-card.red::before { background: var(--benin-red); }
+        .stat-card.orange::before { background: var(--warm-orange); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.green .stat-icon { background: rgba(0, 133, 63, 0.1); color: var(--benin-green); }
+        .stat-card.yellow .stat-icon { background: rgba(252, 209, 22, 0.2); color: var(--earth-brown); }
+        .stat-card.red .stat-icon { background: rgba(232, 17, 45, 0.1); color: var(--benin-red); }
+        .stat-card.orange .stat-icon { background: rgba(255, 107, 53, 0.1); color: var(--warm-orange); }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--deep-forest);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border: none;
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, var(--benin-green) 0%, var(--deep-forest) 100%);
+            color: white;
+            padding: 20px 25px;
+            border-bottom: 3px solid var(--benin-yellow);
+        }
+
+        .btn-benin {
+            background: linear-gradient(135deg, var(--benin-yellow) 0%, #ffd700 100%);
+            color: var(--deep-forest);
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-benin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(252, 209, 22, 0.4);
+            color: var(--deep-forest);
+        }
+
+        .btn-outline-benin {
+            border: 2px solid var(--benin-green);
+            color: var(--benin-green);
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-benin:hover {
+            background: var(--benin-green);
+            color: white;
+        }
+
+        /* Tables */
+        .table-custom thead th {
+            background: rgba(0, 133, 63, 0.05);
+            color: var(--deep-forest);
+            font-weight: 700;
+            border-bottom: 2px solid var(--benin-green);
+            padding: 15px;
+        }
+
+        .table-custom tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .table-custom tbody tr:hover {
+            background: rgba(0, 133, 63, 0.02);
+        }
+
+        /* Badges */
+        .badge-status {
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .badge-active { background: rgba(0, 133, 63, 0.1); color: var(--benin-green); }
+        .badge-pending { background: rgba(252, 209, 22, 0.2); color: var(--earth-brown); }
+        .badge-inactive { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+
+        /* Progress Bars */
+        .progress {
+            height: 10px;
+            border-radius: 10px;
+            background: #e9ecef;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--benin-green) 0%, var(--benin-yellow) 100%);
+            border-radius: 10px;
+        }
+
+        /* Event Cards */
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--benin-green);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .event-date {
+            background: var(--benin-yellow);
+            color: var(--deep-forest);
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .event-date .day {
+            font-size: 1.5rem;
+        }
+
+        .event-date .month {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Donation Card */
+        .donation-card {
+            background: linear-gradient(135deg, var(--benin-green) 0%, var(--deep-forest) 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .donation-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(252, 209, 22, 0.1);
+            border-radius: 50%;
+        }
+
+        .donation-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--benin-yellow);
+        }
+
+        /* Form Controls */
+        .form-control:focus, .form-select:focus {
+            border-color: var(--benin-green);
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 63, 0.25);
+        }
+
+        /* Modal */
+        .modal-header {
+            background: linear-gradient(135deg, var(--benin-green) 0%, var(--deep-forest) 100%);
+            color: white;
+            border-bottom: 3px solid var(--benin-yellow);
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* Chart Placeholder */
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            position: relative;
+        }
+
+        .chart-bar {
+            width: 40px;
+            background: linear-gradient(to top, var(--benin-green), var(--benin-yellow));
+            border-radius: 10px 10px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #666;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-heart-pulse-fill"></i>BENINCARE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell-fill me-1"></i>
+                            <span class="badge bg-warning text-dark">3</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Nouveau bénévole inscrit</a></li>
+                            <li><a class="dropdown-item" href="#">Don reçu : 50 000 FCFA</a></li>
+                            <li><a class="dropdown-item" href="#">Événement demain</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profil</a></li>
+                            <li><a class="dropdown-item" href="#">Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse pt-4" id="sidebarMenu">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                                <i class="bi bi-speedometer2"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('benevoles')">
+                                <i class="bi bi-people-fill"></i>Bénévoles
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('evenements')">
+                                <i class="bi bi-calendar-event-fill"></i>Événements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('dons')">
+                                <i class="bi bi-gift-fill"></i>Dons & Contributions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('projets')">
+                                <i class="bi bi-folder-fill"></i>Projets
+                            </a>
+                        </li>
+                        <li class="nav-item mt-4">
+                            <a class="nav-link text-danger" href="#">
+                                <i class="bi bi-box-arrow-right"></i>Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--deep-forest);">
+                            <i class="bi bi-speedometer2 me-2" style="color: var(--benin-green);"></i>
+                            Tableau de Bord
+                        </h2>
+                        <button class="btn btn-benin" onclick="openModal('benevole')">
+                            <i class="bi bi-plus-lg me-2"></i>Nouveau Bénévole
+                        </button>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6 col-xl-3">
+                            <div class="stat-card green animate-slide-in">
+                                <div class="stat-icon">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <div class="stat-number" id="statBenevoles">48</div>
+                                <div class="stat-label">Bénévoles Actifs</div>
+                                <small class="text-success"><i class="bi bi-arrow-up"></i> +5 ce mois</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="stat-card yellow animate-slide-in" style="animation-delay: 0.1s">
+                                <div class="stat-icon">
+                                    <i class="bi bi-calendar-check-fill"></i>
+                                </div>
+                                <div class="stat-number" id="statEvenements">12</div>
+                                <div class="stat-label">Événements à venir</div>
+                                <small class="text-warning"><i class="bi bi-exclamation-circle"></i> 3 cette semaine</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="stat-card red animate-slide-in" style="animation-delay: 0.2s">
+                                <div class="stat-icon">
+                                    <i class="bi bi-heart-fill"></i>
+                                </div>
+                                <div class="stat-number" id="statDons">2.4M</div>
+                                <div class="stat-label">FCFA collectés (2026)</div>
+                                <small class="text-success"><i class="bi bi-arrow-up"></i> +12% vs 2025</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="stat-card orange animate-slide-in" style="animation-delay: 0.3s">
+                                <div class="stat-icon">
+                                    <i class="bi bi-folder-fill"></i>
+                                </div>
+                                <div class="stat-number" id="statProjets">8</div>
+                                <div class="stat-label">Projets en cours</div>
+                                <small class="text-muted">2 en attente de financement</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Recent Volunteers -->
+                        <div class="col-lg-8">
+                            <div class="content-card animate-slide-in">
+                                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0"><i class="bi bi-people-fill me-2"></i>Bénévoles Récents</h5>
+                                    <button class="btn btn-sm btn-light" onclick="showSection('benevoles')">Voir tout</button>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-custom mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Bénévole</th>
+                                                    <th>Compétences</th>
+                                                    <th>Disponibilité</th>
+                                                    <th>Statut</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="recentBenevolesTable">
+                                                <!-- Filled by JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Events -->
+                        <div class="col-lg-4">
+                            <div class="content-card animate-slide-in" style="animation-delay: 0.2s">
+                                <div class="card-header-custom">
+                                    <h5 class="mb-0"><i class="bi bi-calendar-event-fill me-2"></i>Prochains Événements</h5>
+                                </div>
+                                <div class="card-body" id="upcomingEvents">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Donation Progress -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="donation-card animate-slide-in">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h4 class="mb-3"><i class="bi bi-bullseye me-2"></i>Objectif Annuel 2026</h4>
+                                        <p class="mb-3 opacity-75">Aidez-nous à atteindre notre objectif de 5 000 000 FCFA pour financer nos projets humanitaires au Bénin.</p>
+                                        <div class="progress mb-2" style="height: 20px; background: rgba(255,255,255,0.2);">
+                                            <div class="progress-bar" role="progressbar" style="width: 48%; background: var(--benin-yellow);" 
+                                                 aria-valuenow="48" aria-valuemin="0" aria-valuemax="100">48%</div>
+                                        </div>
+                                        <small class="opacity-75">2 400 000 FCFA sur 5 000 000 FCFA</small>
+                                    </div>
+                                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                        <div class="donation-amount">48%</div>
+                                        <button class="btn btn-light mt-2 fw-bold" style="color: var(--deep-forest);">
+                                            <i class="bi bi-plus-lg me-2"></i>Enregistrer un don
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bénévoles Section -->
+                <div id="benevoles-section" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <h2 class="fw-bold" style="color: var(--deep-forest);">
+                            <i class="bi bi-people-fill me-2" style="color: var(--benin-green);"></i>
+                            Gestion des Bénévoles
+                        </h2>
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control" id="searchBenevole" placeholder="Rechercher..." style="width: 250px;">
+                            <button class="btn btn-benin" onclick="openModal('benevole')">
+                                <i class="bi bi-plus-lg me-2"></i>Ajouter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-custom mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nom & Prénom</th>
+                                            <th>Contact</th>
+                                            <th>Compétences</th>
+                                            <th>Expérience</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="allBenevolesTable">
+                                        <!-- Filled by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Événements Section -->
+                <div id="evenements-section" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--deep-forest);">
+                            <i class="bi bi-calendar-event-fill me-2" style="color: var(--benin-green);"></i>
+                            Événements & Missions
+                        </h2>
+                        <button class="btn btn-benin" onclick="openModal('evenement')">
+                            <i class="bi bi-plus-lg me-2"></i>Nouvel Événement
+                        </button>
+                    </div>
+
+                    <div class="row g-4" id="eventsContainer">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Dons Section -->
+                <div id="dons-section" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--deep-forest);">
+                            <i class="bi bi-gift-fill me-2" style="color: var(--benin-green);"></i>
+                            Dons & Contributions
+                        </h2>
+                        <button class="btn btn-benin" onclick="openModal('don')">
+                            <i class="bi bi-plus-lg me-2"></i>Enregistrer un don
+                        </button>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-card green text-center">
+                                <div class="stat-number text-success">1.2M</div>
+                                <div class="stat-label">FCFA - Dons financiers</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card yellow text-center">
+                                <div class="stat-number" style="color: var(--earth-brown);">850K</div>
+                                <div class="stat-label">FCFA - Contributions matérielles</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card red text-center">
+                                <div class="stat-number text-danger">350K</div>
+                                <div class="stat-label">FCFA - Promesses de dons</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header-custom">
+                            <h5 class="mb-0">Historique des Contributions</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-custom mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Donateur</th>
+                                            <th>Type</th>
+                                            <th>Montant/Valeur</th>
+                                            <th>Projet associé</th>
+                                            <th>Reçu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="donsTable">
+                                        <!-- Filled by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projets Section -->
+                <div id="projets-section" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--deep-forest);">
+                            <i class="bi bi-folder-fill me-2" style="color: var(--benin-green);"></i>
+                            Projets Associatifs
+                        </h2>
+                        <button class="btn btn-benin" onclick="openModal('projet')">
+                            <i class="bi bi-plus-lg me-2"></i>Nouveau Projet
+                        </button>
+                    </div>
+
+                    <div class="row g-4" id="projetsContainer">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pour ajout/édition -->
+    <div class="modal fade" id="actionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Ajouter</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="actionForm">
+                        <!-- Dynamic content -->
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-confirm" onclick="saveData()" 
+                            style="background: var(--benin-green); color: white; font-weight: 600;">
+                        <i class="bi bi-check-lg me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Données simulées
+        let benevoles = [
+            { id: 1, nom: "Kouassi", prenom: "Marie", email: "marie.k@email.bj", telephone: "+229 97 12 34 56", 
+              competences: ["Enseignement", "Santé"], disponibilite: "Week-ends", statut: "actif", experience: "2 ans" },
+            { id: 2, nom: "Agossou", prenom: "Jean", email: "jean.agossou@email.bj", telephone: "+229 96 23 45 67",
+              competences: ["Logistique", "Transport"], disponibilite: "Temps plein", statut: "actif", experience: "3 ans" },
+            { id: 3, nom: "Dossou", prenom: "Aminata", email: "aminata.d@email.bj", telephone: "+229 95 34 56 78",
+              competences: ["Communication", "Médias"], disponibilite: "Soirs", statut: "en attente", experience: "1 an" },
+            { id: 4, nom: "Houessou", prenom: "Paul", email: "paul.h@email.bj", telephone: "+229 94 45 67 89",
+              competences: ["Informatique", "Design"], disponibilite: "Week-ends", statut: "actif", experience: "4 ans" },
+            { id: 5, nom: "Sossou", prenom: "Grace", email: "grace.s@email.bj", telephone: "+229 93 56 78 90",
+              competences: ["Santé", "Secourisme"], disponibilite: "Flexible", statut: "actif", experience: "5 ans" }
+        ];
+
+        let evenements = [
+            { id: 1, titre: "Distribution alimentaire - Cotonou", date: "2026-02-20", lieu: "Cotonou, quartier Akpakpa",
+              benevoles: 12, description: "Distribution de kits alimentaires aux familles vulnérables", type: "humanitaire" },
+            { id: 2, titre: "Campagne de sensibilisation santé", date: "2026-02-25", lieu: "Ouidah",
+              benevoles: 8, description: "Prévention paludisme et dépistage gratuit", type: "sante" },
+            { id: 3, titre: "Nettoyage plage - Fidjrossè", date: "2026-03-05", lieu: "Cotonou, plage Fidjrossè",
+              benevoles: 25, description: "Opération de nettoyage et sensibilisation environnementale", type: "environnement" },
+            { id: 4, titre: "Soutien scolaire - Porto-Novo", date: "2026-03-10", lieu: "Porto-Novo, école primaire",
+              benevoles: 15, description: "Aide aux devoirs et distribution de fournitures", type: "education" }
+        ];
+
+        let dons = [
+            { id: 1, date: "2026-02-10", donateur: "Entreprise ABC Bénin", type: "Financier", montant: 500000, projet: "Santé communautaire", recu: true },
+            { id: 2, date: "2026-02-08", donateur: "M. Yovo", type: "Matériel", montant: 150000, projet: "Éducation", recu: true },
+            { id: 3, date: "2026-02-05", donateur: "Association Diaspora", type: "Financier", montant: 750000, projet: "Distribution alimentaire", recu: true },
+            { id: 4, date: "2026-02-01", donateur: "Mme Kpodar", type: "Financier", montant: 100000, projet: "Santé communautaire", recu: false }
+        ];
+
+        let projets = [
+            { id: 1, nom: "Santé pour tous", description: "Construction d'un centre de santé à Abomey", objectif: 2000000, collecte: 1200000, statut: "en cours" },
+            { id: 2, nom: "École numérique", description: "Équipement informatique pour 5 écoles rurales", objectif: 1500000, collecte: 800000, statut: "en cours" },
+            { id: 3, nom: "Agriculture durable", description: "Formation et matériel pour coopératives agricoles", objectif: 1000000, collecte: 1000000, statut: "complété" }
+        ];
+
+        let currentModalType = '';
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRecentBenevoles();
+            renderUpcomingEvents();
+            renderAllBenevoles();
+            renderEvents();
+            renderDons();
+            renderProjets();
+
+            // Search functionality
+            document.getElementById('searchBenevole').addEventListener('input', function(e) {
+                const search = e.target.value.toLowerCase();
+                const filtered = benevoles.filter(b => 
+                    b.nom.toLowerCase().includes(search) || 
+                    b.prenom.toLowerCase().includes(search) ||
+                    b.competences.some(c => c.toLowerCase().includes(search))
+                );
+                renderBenevolesTable(filtered);
+            });
+        });
+
+        // Navigation entre sections
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(s => s.style.display = 'none');
+            // Show selected
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Update nav active state
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            event.target.closest('.nav-link').classList.add('active');
+        }
+
+        // Render functions
+        function renderRecentBenevoles() {
+            const tbody = document.getElementById('recentBenevolesTable');
+            const recent = benevoles.slice(0, 4);
+            
+            tbody.innerHTML = recent.map(b => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-2" 
+                                 style="width: 40px; height: 40px; font-weight: bold;">
+                                ${b.prenom[0]}${b.nom[0]}
+                            </div>
+                            <div>
+                                <div class="fw-bold">${b.prenom} ${b.nom}</div>
+                                <small class="text-muted">${b.email}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${b.competences.join(', ')}</td>
+                    <td>${b.disponibilite}</td>
+                    <td><span class="badge-status badge-${b.statut === 'actif' ? 'active' : 'pending'}">${b.statut}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-benin" onclick="viewBenevole(${b.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUpcomingEvents() {
+            const container = document.getElementById('upcomingEvents');
+            const upcoming = evenements.slice(0, 3);
+            
+            container.innerHTML = upcoming.map(e => {
+                const date = new Date(e.date);
+                return `
+                    <div class="event-card">
+                        <div class="d-flex">
+                            <div class="event-date me-3">
+                                <span class="day">${date.getDate()}</span>
+                                <span class="month">${date.toLocaleDateString('fr-FR', {month: 'short'})}</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-1">${e.titre}</h6>
+                                <p class="text-muted mb-1 small"><i class="bi bi-geo-alt me-1"></i>${e.lieu}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted"><i class="bi bi-people me-1"></i>${e.benevoles} bénévoles</small>
+                                    <span class="badge bg-success">${e.type}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAllBenevoles() {
+            renderBenevolesTable(benevoles);
+        }
+
+        function renderBenevolesTable(data) {
+            const tbody = document.getElementById('allBenevolesTable');
+            tbody.innerHTML = data.map(b => `
+                <tr>
+                    <td>#${b.id.toString().padStart(3, '0')}</td>
+                    <td>
+                        <div class="fw-bold">${b.prenom} ${b.nom}</div>
+                    </td>
+                    <td>
+                        <div>${b.telephone}</div>
+                        <small class="text-muted">${b.email}</small>
+                    </td>
+                    <td>${b.competences.join(', ')}</td>
+                    <td>${b.experience}</td>
+                    <td><span class="badge-status badge-${b.statut === 'actif' ? 'active' : 'pending'}">${b.statut}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editBenevole(${b.id})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBenevole(${b.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('eventsContainer');
+            container.innerHTML = evenements.map(e => {
+                const date = new Date(e.date);
+                const progress = Math.min(100, (e.benevolesInscrits || 8) / e.benevoles * 100);
+                
+                return `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="content-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <span class="badge" style="background: var(--benin-green);">${e.type}</span>
+                                    <small class="text-muted">${date.toLocaleDateString('fr-FR')}</small>
+                                </div>
+                                <h5 class="fw-bold mb-2">${e.titre}</h5>
+                                <p class="text-muted mb-3"><i class="bi bi-geo-alt me-1"></i>${e.lieu}</p>
+                                <p class="small mb-3">${e.description}</p>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Bénévoles</span>
+                                        <span>${e.benevolesInscrits || 8}/${e.benevoles}</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${progress}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-outline-benin w-100" onclick="assignBenevole(${e.id})">
+                                    <i class="bi bi-person-plus me-2"></i>Assigner des bénévoles
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDons() {
+            const tbody = document.getElementById('donsTable');
+            tbody.innerHTML = dons.map(d => `
+                <tr>
+                    <td>${new Date(d.date).toLocaleDateString('fr-FR')}</td>
+                    <td class="fw-bold">${d.donateur}</td>
+                    <td><span class="badge bg-${d.type === 'Financier' ? 'success' : 'warning'}">${d.type}</span></td>
+                    <td class="fw-bold" style="color: var(--benin-green);">${d.montant.toLocaleString()} FCFA</td>
+                    <td>${d.projet}</td>
+                    <td>
+                        ${d.recu ? 
+                            '<i class="bi bi-check-circle-fill text-success fs-5"></i>' : 
+                            '<i class="bi bi-hourglass-split text-warning fs-5"></i>'
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderProjets() {
+            const container = document.getElementById('projetsContainer');
+            container.innerHTML = projets.map(p => {
+                const percent = Math.round((p.collecte / p.objectif) * 100);
+                return `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="content-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="fw-bold mb-0">${p.nom}</h5>
+                                    <span class="badge bg-${p.statut === 'complété' ? 'success' : 'primary'}">${p.statut}</span>
+                                </div>
+                                <p class="text-muted mb-3">${p.description}</p>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small>Progression</small>
+                                        <small class="fw-bold">${percent}%</small>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${percent}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row text-center g-2">
+                                    <div class="col-6">
+                                        <div class="p-2 rounded" style="background: rgba(0,133,63,0.05);">
+                                            <div class="fw-bold text-success">${p.collecte.toLocaleString()}</div>
+                                            <small class="text-muted">Collecté</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 rounded" style="background: rgba(252,209,22,0.1);">
+                                            <div class="fw-bold" style="color: var(--earth-brown);">${p.objectif.toLocaleString()}</div>
+                                            <small class="text-muted">Objectif</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal functions
+        function openModal(type) {
+            currentModalType = type;
+            const modal = new bootstrap.Modal(document.getElementById('actionModal'));
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('actionForm');
+            
+            const titles = {
+                'benevole': 'Nouveau Bénévole',
+                'evenement': 'Nouvel Événement',
+                'don': 'Enregistrer un Don',
+                'projet': 'Nouveau Projet'
+            };
+            
+            title.textContent = titles[type];
+            
+            const forms = {
+                'benevole': `
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nom</label>
+                            <input type="text" class="form-control" id="inputNom" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Prénom</label>
+                            <input type="text" class="form-control" id="inputPrenom" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="inputEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" id="inputTelephone" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Compétences (séparées par virgule)</label>
+                        <input type="text" class="form-control" id="inputCompetences" placeholder="Ex: Enseignement, Santé, Logistique">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Disponibilité</label>
+                            <select class="form-select" id="inputDisponibilite">
+                                <option>Week-ends</option>
+                                <option>Soirs</option>
+                                <option>Temps plein</option>
+                                <option>Flexible</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expérience</label>
+                            <input type="text" class="form-control" id="inputExperience" placeholder="Ex: 2 ans">
+                        </div>
+                    </div>
+                `,
+                'evenement': `
+                    <div class="mb-3">
+                        <label class="form-label">Titre de l'événement</label>
+                        <input type="text" class="form-control" id="inputTitreEvent" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="inputDateEvent" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" id="inputTypeEvent">
+                                <option value="humanitaire">Humanitaire</option>
+                                <option value="sante">Santé</option>
+                                <option value="environnement">Environnement</option>
+                                <option value="education">Éducation</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lieu</label>
+                        <input type="text" class="form-control" id="inputLieuEvent" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bénévoles nécessaires</label>
+                        <input type="number" class="form-control" id="inputNbBenevoles" min="1" value="10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" id="inputDescEvent"></textarea>
+                    </div>
+                `,
+                'don': `
+                    <div class="mb-3">
+                        <label class="form-label">Nom du donateur</label>
+                        <input type="text" class="form-control" id="inputDonateur" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Type de don</label>
+                            <select class="form-select" id="inputTypeDon">
+                                <option value="Financier">Financier</option>
+                                <option value="Matériel">Matériel</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Montant/Valeur (FCFA)</label>
+                            <input type="number" class="form-control" id="inputMontant" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Projet associé</label>
+                        <select class="form-select" id="inputProjetDon">
+                            ${projets.map(p => `<option>${p.nom}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" id="inputDateDon" value="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                `,
+                'projet': `
+                    <div class="mb-3">
+                        <label class="form-label">Nom du projet</label>
+                        <input type="text" class="form-control" id="inputNomProjet" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" id="inputDescProjet" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Objectif financier (FCFA)</label>
+                        <input type="number" class="form-control" id="inputObjectif" required>
+                    </div>
+                `
+            };
+            
+            form.innerHTML = forms[type];
+            modal.show();
+        }
+
+        function saveData() {
+            // Simulation d'enregistrement
+            showToast('Succès', 'Enregistrement effectué avec succès !', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide();
+            
+            // Mise à jour des stats
+            if (currentModalType === 'benevole') {
+                document.getElementById('statBenevoles').textContent = parseInt(document.getElementById('statBenevoles').textContent) + 1;
+            }
+        }
+
+        function showToast(title, message, type) {
+            const container = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const html = `
+                <div id="${toastId}" class="toast align-items-center border-0" style="background: white; border-left: 4px solid var(--benin-green);" role="alert">
+                    <div class="toast-header border-0">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', html);
+            const toast = new bootstrap.Toast(document.getElementById(toastId));
+            toast.show();
+        }
+
+        // Actions
+        function viewBenevole(id) { showToast('Info', 'Détails du bénévole #' + id, 'info'); }
+        function editBenevole(id) { showToast('Info', 'Modification du bénévole #' + id, 'info'); }
+        function deleteBenevole(id) { 
+            if(confirm('Supprimer ce bénévole ?')) {
+                showToast('Succès', 'Bénévole supprimé', 'success');
+            }
+        }
+        function assignBenevole(id) { showToast('Info', 'Assignation des bénévoles pour l\'événement #' + id, 'info'); }
+    </script>
+</body>
+</html>
